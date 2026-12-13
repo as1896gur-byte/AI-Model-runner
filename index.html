@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEURAL_CORE // LIVE AI EXECUTION</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #020704;
+      color: #00ff66;
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    .hud-frame {
+      width: 100%;
+      max-width: 1050px;
+      border: 1px solid #00ff66;
+      background: #040d08;
+      box-shadow: 0 0 30px rgba(0, 255, 102, 0.18), inset 0 0 25px rgba(0, 255, 102, 0.05);
+      padding: 14px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(0, 255, 102, 0.35);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header-title {
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px #00ff66;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+    button {
+      background: #061c10;
+      color: #00ff66;
+      border: 1px solid #00ff66;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #00ff66;
+      color: #020704;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      border: 1px solid rgba(0, 255, 102, 0.45);
+      background: #020805;
+      padding: 10px;
+      position: relative;
+    }
+    .panel-tag {
+      font-size: 11px;
+      opacity: 0.8;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(0, 255, 102, 0.25);
+      padding-bottom: 4px;
+    }
+    #code-screen {
+      height: 450px;
+      overflow-y: hidden;
+      font-size: 12.5px;
+      line-height: 1.45;
+      white-space: pre;
+      color: #00ff66;
+      text-shadow: 0 0 4px rgba(0, 255, 102, 0.35);
+    }
+    .line-num {
+      color: rgba(0, 255, 102, 0.35);
+      user-select: none;
+      margin-right: 10px;
+    }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: #00ff66;
+      vertical-align: middle;
+      animation: blink 0.6s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    #core3d {
+      width: 100%;
+      height: 450px;
+      display: block;
+    }
+    .footer-bar {
+      margin-top: 12px;
+      border-top: 1px solid rgba(0, 255, 102, 0.35);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-frame">
+    <div class="header">
+      <div class="header-title">[ ROOT@NEURAL_SYS://AUTONOMOUS_AI_RUNTIME ]</div>
+      <div class="controls">
+        <button id="toggle-btn">PAUSE / RESUME</button>
+        <button id="speed-btn">SPEED: 1X</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- MAIN SCREEN: ~100 LINES OF AI CODE RUNNING ON REPEAT -->
+      <div class="panel">
+        <div class="panel-tag">
+          <span>// MAIN_PROCESS: neural_agent_v4.py (LOOPING)</span>
+          <span id="line-counter">LINE: 001 / 100</span>
+        </div>
+        <div id="code-screen"></div>
+      </div>
+
+      <!-- SIDE PANEL: 3D GREEN HACKER AI ICON -->
+      <div class="panel">
+        <div class="panel-tag">
+          <span>// 3D_AI_CORE_ICON</span>
+          <span>SYNC: LOCKED</span>
+        </div>
+        <div id="core3d"></div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span id="status-msg">> EXECUTING FORWARD PASS & BACKPROPAGATION...</span>
+      <span id="epoch-counter">CYCLE: 1 | LOSS: 0.0421</span>
+    </div>
+  </div>
+
+  <!-- 100-LINE AI SCRIPT STREAMER -->
+  <script>
+    const aiScriptLines = [
+      "# ==========================================================",
+      "# AUTONOMOUS DEEP REINFORCEMENT AGENT - NEURAL KERNEL v4.2",
+      "# ==========================================================",
+      "import math",
+      "import random",
+      "import time",
+      "",
+      "class MatrixOps:",
+      "    @staticmethod",
+      "    def zeros(rows, cols):",
+      "        return [[0.0 for _ in range(cols)] for _ in range(rows)]",
+      "",
+      "    @staticmethod",
+      "    def randn(rows, cols, scale=0.15):",
+      "        return [[random.uniform(-scale, scale) for _ in range(cols)] for _ in range(rows)]",
+      "",
+      "    @staticmethod",
+      "    def dot(vec, weights):",
+      "        out = [0.0] * len(weights[0])",
+      "        for j in range(len(weights[0])):",
+      "            total = 0.0",
+      "            for i in range(len(vec)):",
+      "                total += vec[i] * weights[i][j]",
+      "            out[j] = total",
+      "        return out",
+      "",
+      "def relu(x):",
+      "    return [max(0.0, v) for v in x]",
+      "",
+      "def relu_grad(x):",
+      "    return [1.0 if v > 0 else 0.0 for v in x]",
+      "",
+      "def softmax(logits):",
+      "    m = max(logits)",
+      "    exps = [math.exp(v - m) for v in logits]",
+      "    s = sum(exps)",
+      "    return [e / s for e in exps]",
+      "",
+      "class NeuralPolicyNetwork:",
+      "    def __init__(self, in_dim=8, hidden_dim=16, out_dim=4):",
+      "        self.lr = 0.0025",
+      "        self.w1 = MatrixOps.randn(in_dim, hidden_dim)",
+      "        self.b1 = [0.0] * hidden_dim",
+      "        self.w2 = MatrixOps.randn(hidden_dim, out_dim)",
+      "        self.b2 = [0.0] * out_dim",
+      "",
+      "    def forward(self, state):",
+      "        z1 = [a + b for a, b in zip(MatrixOps.dot(state, self.w1), self.b1)]",
+      "        h1 = relu(z1)",
+      "        z2 = [a + b for a, b in zip(MatrixOps.dot(h1, self.w2), self.b2)]",
+      "        probs = softmax(z2)",
+      "        return z1, h1, probs",
+      "",
+      "    def backprop(self, state, action_idx, reward):",
+      "        z1, h1, probs = self.forward(state)",
+      "        d_logits = list(probs)",
+      "        d_logits[action_idx] -= 1.0",
+      "        d_logits = [g * reward for g in d_logits]",
+      "        for i in range(len(h1)):",
+      "            for j in range(len(d_logits)):",
+      "                self.w2[i][j] -= self.lr * h1[i] * d_logits[j]",
+      "        for j in range(len(d_logits)):",
+      "            self.b2[j] -= self.lr * d_logits[j]",
+      "        g_h1 = relu_grad(z1)",
+      "        for i in range(len(state)):",
+      "            for j in range(len(h1)):",
+      "                grad = sum(d_logits[k] * self.w2[j][k] for k in range(len(d_logits)))",
+      "                self.w1[i][j] -= self.lr * state[i] * grad * g_h1[j]",
+      "",
+      "class TacticalEnvironment:",
+      "    def __init__(self):",
+      "        self.pos = [0.0, 0.0]",
+      "        self.goal = [12.5, -8.0]",
+      "",
+      "    def sense_lidar(self):",
+      "        dx = self.goal[0] - self.pos[0]",
+      "        dy = self.goal[1] - self.pos[1]",
+      "        dist = math.hypot(dx, dy)",
+      "        angle = math.atan2(dy, dx)",
+      "        return [math.cos(angle), math.sin(angle), dist / 20.0, 1.0, 0.85, 0.92, 0.4, 0.1]",
+      "",
+      "    def step(self, action):",
+      "        moves = [(0.5, 0.0), (-0.5, 0.0), (0.0, 0.5), (0.0, -0.5)]",
+      "        self.pos[0] += moves[action][0]",
+      "        self.pos[1] += moves[action][1]",
+      "        dist = math.hypot(self.goal[0] - self.pos[0], self.goal[1] - self.pos[1])",
+      "        reward = 1.0 / (dist + 0.1)",
+      "        return self.sense_lidar(), reward, dist < 0.5",
+      "",
+      "def run_autonomous_loop():",
+      "    brain = NeuralPolicyNetwork()",
+      "    env = TacticalEnvironment()",
+      "    for epoch in range(1, 9999):",
+      "        state = env.sense_lidar()",
+      "        _, _, probs = brain.forward(state)",
+      "        action = probs.index(max(probs))",
+      "        next_state, reward, done = env.step(action)",
+      "        brain.backprop(state, action, reward)",
+      "        if done:",
+      "            print(f'[OK] TARGET LOCKED AT EPOCH {epoch}')",
+      "            env = TacticalEnvironment()"
+    ];
+
+    const screen = document.getElementById("code-screen");
+    const lineCounter = document.getElementById("line-counter");
+    const epochCounter = document.getElementById("epoch-counter");
+    let lineIdx = 0;
+    let charIdx = 0;
+    let renderedLines = [];
+    let running = true;
+    let speedMult = 1;
+    let cycle = 1;
+
+    document.getElementById("toggle-btn").onclick = () => { running = !running; };
+    document.getElementById("speed-btn").onclick = (e) => {
+      speedMult = speedMult === 1 ? 3 : speedMult === 3 ? 6 : 1;
+      e.target.innerText = `SPEED: ${speedMult}X`;
+    };
+
+    function typeTick() {
+      if (running) {
+        for (let s = 0; s < speedMult * 2; s++) {
+          const currentFullLine = aiScriptLines[lineIdx];
+          const partial = currentFullLine.slice(0, charIdx + 1);
+          const lineNum = String(lineIdx + 1).padStart(3, "0");
+
+          const displayLines = [...renderedLines, `<span class="line-num">${lineNum}</span>${partial}<span class="cursor"></span>`];
+          if (displayLines.length > 23) displayLines.shift();
+          screen.innerHTML = displayLines.join("\n");
+
+          lineCounter.innerText = `LINE: ${lineNum} / ${aiScriptLines.length}`;
+          charIdx++;
+
+          if (charIdx > currentFullLine.length) {
+            renderedLines.push(`<span class="line-num">${lineNum}</span>${currentFullLine}`);
+            if (renderedLines.length > 22) renderedLines.shift();
+            lineIdx++;
+            charIdx = 0;
+
+            if (lineIdx >= aiScriptLines.length) {
+              lineIdx = 0;
+              cycle++;
+              const fakeLoss = (0.045 / Math.sqrt(cycle)).toFixed(4);
+              epochCounter.innerText = `CYCLE: ${cycle} | LOSS: ${fakeLoss}`;
+              window.pulseCore = 1.0;
+            }
+          }
+        }
+      }
+      requestAnimationFrame(typeTick);
+    }
+    requestAnimationFrame(typeTick);
+  </script>
+
+  <!-- 3D GREEN HACKER STYLE AI ICON -->
+  <script>
+    window.pulseCore = 0.0;
+    const box = document.getElementById("core3d");
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, box.clientWidth / 450, 0.1, 100);
+    camera.position.z = 4.2;
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(box.clientWidth, 450);
+    box.appendChild(renderer.domElement);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // Outer Holographic AI Shield
+    const shield = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.25, 1),
+      new THREE.MeshBasicMaterial({ color: 0x00ff66, wireframe: true })
+    );
+    group.add(shield);
+
+    // Inner Neural Crystal
+    const crystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.6, 0),
+      new THREE.MeshBasicMaterial({ color: 0x99ffbb, wireframe: true })
+    );
+    group.add(crystal);
+
+    // Dual Hacker Gyro Rings
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x00cc55 });
+    const ringA = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.018, 8, 64), ringMat);
+    const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.012, 8, 64), ringMat);
+    ringA.rotation.x = Math.PI / 3;
+    ringB.rotation.y = Math.PI / 3;
+    group.add(ringA, ringB);
+
+    window.addEventListener("resize", () => {
+      if (!box.clientWidth) return;
+      camera.aspect = box.clientWidth / 450;
+      camera.updateProjectionMatrix();
+      renderer.setSize(box.clientWidth, 450);
+    });
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+      shield.rotation.y += 0.012;
+      shield.rotation.x += 0.006;
+      crystal.rotation.y -= 0.025;
+      crystal.rotation.z += 0.015;
+      ringA.rotation.z += 0.018;
+      ringB.rotation.x -= 0.014;
+
+      if (window.pulseCore > 0) {
+        const s = 1 + window.pulseCore * 0.18;
+        group.scale.set(s, s, s);
+        window.pulseCore = Math.max(0, window.pulseCore - 0.03);
+      } else {
+        group.scale.set(1, 1, 1);
+      }
+      renderer.render(scene, camera);
+    }
+    animate3D();
+  </script>
+</body>
+</html>
